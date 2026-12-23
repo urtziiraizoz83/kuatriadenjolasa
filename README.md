@@ -17,4 +17,3 @@ Sube la carpeta `kuatriadak` entera a un repositorio con GitHub Pages activado. 
 - `js/jokoa.js`: textos, sonido y lógica del juego.
 - `img/akordeak/*.webp`: 86 acordes. Nombre = fundamental + alteración (`b`, `s`) + octava + tipo, por ejemplo `eb4-maj7.webp`.
 - `fonts/`: Familjen Grotesk y Bravura (licencia SIL Open Font License).
-# kuatriadenjolasa

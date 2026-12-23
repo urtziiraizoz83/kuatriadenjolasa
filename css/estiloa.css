@@ -34,6 +34,10 @@ legend{float:left;width:100%}legend+*{clear:both}
 .pick:has(:checked){background:var(--ochre);color:var(--ink)}
 .pick:has(:focus-visible){outline:3px solid var(--ochre-deep);outline-offset:2px}
 .warn{margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--ko);color:#fff;font-weight:600}
+.chords{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:14px}
+.chord{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 14px;border-radius:10px;background:var(--sand);color:var(--soft);cursor:pointer}
+.chord input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ink)}
+.chord:has(:checked){background:var(--ochre);color:var(--ink)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 #playerList{display:grid;gap:8px;margin-bottom:12px}
 #playerList li{display:flex;align-items:center;gap:10px}
@@ -83,7 +87,7 @@ summary{font-weight:700;cursor:pointer}
 .listen svg{width:34px;height:28px}
 .solo .listen{font-size:1.5rem;min-height:130px;padding:0 44px;background:var(--ochre)}.solo .listen svg{width:80px;height:64px}
 kbd{font:700 1em "Familjen Grotesk",sans-serif;min-width:1.8em;height:1.8em;display:inline-grid;place-items:center;border-radius:6px;background:#fff;color:var(--ink)}
-.types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.types{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px}
 .type{border-radius:10px;background:var(--sand);text-align:center;padding:6px 4px;transition:background .15s}
 .type.hit{background:var(--ochre)}
 .type.dimmed{opacity:.4}
@@ -131,7 +135,7 @@ kbd{font:700 1em "Familjen Grotesk",sans-serif;min-width:1.8em;height:1.8em;disp
   .wrap{padding-inline:12px}.cols{grid-template-columns:minmax(0,1fr)}.block,.stage{padding:16px 14px}
   .media{flex-direction:column;gap:10px}.side{flex:none;width:100%}#chordImg{height:210px}
   .pick{font-size:.95rem;padding:36px 6px 12px}.pick svg{width:70px;height:40px}
-  .q{margin-left:0;width:100%}.sym{font-size:1.4rem}.type .dia{height:auto}
+  .chords{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.chord{gap:10px;padding:0 10px}.q{margin-left:0;width:100%}.sym{font-size:1.4rem}.type .dia{height:auto}
   .types:has(.dia){grid-template-columns:repeat(3,minmax(0,1fr))}
   .judge button{font-size:1.15rem}.modal{padding:24px 18px}
 }

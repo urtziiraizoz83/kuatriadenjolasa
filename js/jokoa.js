@@ -10,6 +10,7 @@
       srcTitle: 'Zer agertuko da txanda bakoitzean?', srcHint: 'Aukeratu gutxienez bat. Batera ere erabil daitezke.',
       srcImg: 'Akordea pentagraman', srcSnd: 'Akordearen soinua', srcKbd: 'Akordea teklatuan',
       srcWarn: 'Jokatzeko, aukeratu gutxienez bat: pentagrama, soinua edo teklatua.',
+      typesTitle: 'Zein kuatriada asmatu behar dira?', typesHint: 'Aukeratu gutxienez bi.', typesWarn: 'Jokatzeko, aukeratu gutxienez bi kuatriada mota.',
       players: 'Jokalariak', addPlayer: '+ Jokalaria gehitu', playerN: n => `Jokalaria ${n}`, remove: 'Kendu',
       settings: 'Ezarpenak', gameTime: 'Jokoaren iraupena', answerTime: 'Erantzuteko denbora', maxAcc: 'Gehienezko alterazioak akordean',
       pts0: 'Puntuak, 0 alterazio', pts4: 'Puntuak, 4 alterazio', accRow: 'Alterazioak', ptsRow: 'Puntuak',
@@ -22,7 +23,7 @@
         'Denbora aurrera joan ahala, puntu posibleak jaisten dira (%25eraino).',
         'Huts egiten bada edo denbora agortzen bada, ez da punturik lortzen: erantzuna erakusten da eta hurrengo jokalariaren txanda da.',
         'Jokoaren denbora amaitzean, uneko erronda bukatzen da eta emaitzak agertzen dira.',
-        'Jokalari bakoitzak akorde mota guztiak modu orekatuan jasotzen ditu, ausazko ordenan eta akorderik errepikatu gabe.'],
+        'Jokalari bakoitzak aukeratutako akorde motak era orekatuan jasotzen ditu, ausazko ordenan eta akorderik errepikatu gabe.'],
       gameClock: 'Denbora', round: 'Erronda', lastRound: 'Azken erronda', pause: 'Gelditu', quit: 'Amaitu',
       fxOn: 'Efektuak: bai', fxOff: 'Efektuak: ez', scores: 'Puntuazioak', question: 'Zein akorde mota da?', listen: 'Entzun berriro',
       possible: 'Puntu posibleak', okBtn: 'Ongi', koBtn: 'Gaizki', ok: 'Ongi!', ko: 'Gaizki', timeout: 'Denbora agortu da',
@@ -36,6 +37,7 @@
       srcTitle: '¿Qué aparecerá en cada turno?', srcHint: 'Elige al menos una opción. Se pueden combinar.',
       srcImg: 'Acorde en el pentagrama', srcSnd: 'Sonido del acorde', srcKbd: 'Acorde en el teclado',
       srcWarn: 'Para jugar, elige al menos una opción: pentagrama, sonido o teclado.',
+      typesTitle: '¿Qué cuatríadas hay que adivinar?', typesHint: 'Elige al menos dos.', typesWarn: 'Para jugar, elige al menos dos tipos de cuatríada.',
       players: 'Jugadores', addPlayer: '+ Añadir jugador', playerN: n => `Jugador ${n}`, remove: 'Quitar',
       settings: 'Ajustes', gameTime: 'Duración del juego', answerTime: 'Tiempo de respuesta', maxAcc: 'Alteraciones máximas por acorde',
       pts0: 'Puntos con 0 alteraciones', pts4: 'Puntos con 4 alteraciones', accRow: 'Alteraciones', ptsRow: 'Puntos',
@@ -48,7 +50,7 @@
         'A medida que pasa el tiempo, los puntos posibles van bajando (hasta el 25 %).',
         'Si se falla o se agota el tiempo, no hay puntos: se muestra la respuesta y pasa el turno al siguiente jugador.',
         'Cuando se acaba el tiempo de juego, se termina la ronda en curso y aparecen los resultados.',
-        'Cada jugador recibe todos los tipos de acorde de forma equilibrada, en orden aleatorio y sin que se le repita ningún acorde.'],
+        'Cada jugador recibe los tipos de acorde elegidos de forma equilibrada, en orden aleatorio y sin que se le repita ningún acorde.'],
       gameClock: 'Tiempo', round: 'Ronda', lastRound: 'Última ronda', pause: 'Pausa', quit: 'Terminar',
       fxOn: 'Efectos: sí', fxOff: 'Efectos: no', scores: 'Puntuaciones', question: '¿Qué tipo de acorde es?', listen: 'Escuchar otra vez',
       possible: 'Puntos posibles', okBtn: 'Bien (Ongi)', koBtn: 'Mal (Gaizki)', ok: '¡Bien!', ko: 'Mal', timeout: 'Se acabó el tiempo',
@@ -86,7 +88,7 @@
       ${ty.thirds.map((s, i) => `<path d="M132 ${ys[i] - 5}V${ys[i + 1] + 5}" stroke="#261e16" stroke-width="2"/><text x="139" y="${mid(ys[i], ys[i + 1])}">${s === 4 ? '3M' : '3m'}</text>`).join('')}
     </svg>`;
   }
-  const typeCards = help => TYPES.map(ty => `<div class="type" data-type="${ty.id}">${sym(ty.id)}${help ? `<div class="name">${ty.triad}+${ty.seventh}</div>${diagram(ty)}` : ''}</div>`).join('');
+  const typeCards = (help, sel) => TYPES.filter(ty => sel.includes(ty.id)).map(ty => `<div class="type" data-type="${ty.id}">${sym(ty.id)}${help ? `<div class="name">${ty.triad}+${ty.seventh}</div>${diagram(ty)}` : ''}</div>`).join('');
 
   /* ================= Teklatua / Teclado (La3 – Si5) ================= */
   const LO = 57, HI = 83, isBlack = m => [1, 3, 6, 8, 10].includes(m % 12);
@@ -154,10 +156,12 @@
   let game = null, last = null;
   const boxes = { img: $('optImg'), snd: $('optSnd'), kbd: $('optKbd') };
   const clamp = (v, a, b, d) => { v = Math.round(+v); return v >= 1 ? Math.min(b, Math.max(a, v)) : d; };
+  const typeInputs = () => [...document.querySelectorAll('#chords input')];
+  function fillTypes(box, help, sel) { box.style.setProperty('--n', sel.length || 1); box.innerHTML = typeCards(help, sel); }
   function readCfg() {
     const p0 = clamp($('setP0').value, 1, 1000, 50);
     return {
-      img: boxes.img.checked, snd: boxes.snd.checked, kbd: boxes.kbd.checked, help: $('optHelp').checked,
+      img: boxes.img.checked, snd: boxes.snd.checked, kbd: boxes.kbd.checked, types: typeInputs().filter(i => i.checked).map(i => i.value), help: $('optHelp').checked,
       min: clamp($('setMinutes').value, 1, 90, 5), sec: clamp($('setSeconds').value, 5, 120, 15),
       max: +$('setMaxAcc').value, p0, p4: Math.max(p0, clamp($('setP4').value, 1, 5000, 100))
     };
@@ -171,7 +175,9 @@
     $('pointsTable').hidden = flat;
     $('pointsTable').innerHTML = `<tr><th>${t('accRow')}</th>${ns.map(n => `<td>${n}</td>`).join('')}</tr><tr><th>${t('ptsRow')}</th>${ns.map(n => `<td><b>${pointsFn({ ...o, img: true })(n)}</b></td>`).join('')}</tr>`;
     $('factorLine').textContent = flat ? t('flat')(pts(0)) : t('factor')(Math.pow(o.p4 / o.p0, 1 / 4).toFixed(3).replace('.', ','));
-    $('helpPreview').hidden = !o.help;
+    if (o.types.length > 1) $('typeWarn').hidden = true;
+    fillTypes($('helpPreview'), true, o.types);
+    $('helpPreview').hidden = !o.help || !o.types.length;
     if (any) $('srcWarn').hidden = true;
   }
   const initial = n => (n.match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase();
@@ -204,7 +210,7 @@
     document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
     document.querySelectorAll('.lang button').forEach(b => { const on = b.dataset.lang === lang; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('rulesList').innerHTML = t('rulesList').map(r => `<li>${esc(r)}</li>`).join('');
-    $('srcWarn').textContent = t('srcWarn'); $('chordImg').alt = t('altImg');
+    $('srcWarn').textContent = t('srcWarn'); $('typeWarn').textContent = t('typesWarn'); $('chordImg').alt = t('altImg');
     setFx(); renderSetup(); refreshPlayers();
     if (game && game.fb) showFeedback();
     if (last) renderResults();
@@ -225,6 +231,10 @@
       show('setup'); $('srcWarn').hidden = false; $('srcBox').scrollIntoView({ block: 'center' }); boxes.img.focus({ preventScroll: true });
       return;
     }
+    if (o.types.length < 2) {
+      show('setup'); $('typeWarn').hidden = false; $('typeBox').scrollIntoView({ block: 'center' }); typeInputs()[0].focus({ preventScroll: true });
+      return;
+    }
     $('setMinutes').value = o.min; $('setSeconds').value = o.sec; $('setP0').value = o.p0; $('setP4').value = o.p4;
     save('cfg', o); ctx(); last = null;
     game = {
@@ -237,14 +247,14 @@
     $('chordImg').hidden = !o.img; $('kbd').hidden = !o.kbd; $('listenBtn').hidden = !o.snd;
     document.querySelector('.side').hidden = !o.snd && !o.kbd;
     $('media').classList.toggle('solo', !o.img);
-    $('types').innerHTML = typeCards(o.help);
+    fillTypes($('types'), o.help, o.types);
     $('lastRound').hidden = true;
     show('game'); nextRound(); requestAnimationFrame(loop);
   }
   function nextRound() { game.round++; game.idx = 0; $('roundNo').textContent = game.round; nextTurn(); }
   function nextTurn() {
     if (game.idx >= game.players.length) return game.remaining <= 0 ? end() : nextRound();
-    const p = game.players[game.idx++], c = pick(p.st, game.shared, game.opt.max, game.points);
+    const p = game.players[game.idx++], c = pick(p.st, game.shared, game.opt.max, game.points, game.opt.types);
     game.q = { p, c, elapsed: 0 }; game.fb = null; game.phase = 'question'; game.tickAt = 0;
     $('turnName').textContent = p.name; $('turnBadge').textContent = initial(p.name); $('turnBadge').style.background = COLORS[p.idx];
     if (game.opt.img) $('chordImg').src = `img/akordeak/${c.id}.webp`;
@@ -333,13 +343,14 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden && game && !game.paused) pause(true); });
   $('addPlayer').addEventListener('click', () => { addPlayer('').focus(); saveNames(); });
   document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; save('lang', lang); track(`hizkuntza/${lang}`, 'Hizkuntza aldatu / Cambio de idioma'); applyLang(); }));
+  $('chords').innerHTML = TYPES.map(ty => `<label class="chord"><input type="checkbox" id="type-${ty.id}" value="${ty.id}">${sym(ty.id)}</label>`).join('');
   document.querySelectorAll('#setup input:not([type=text]),#setup select').forEach(i => i.addEventListener('input', () => { renderSetup(); save('cfg', readCfg()); }));
 
   /* ================= Hasiera / Inicio ================= */
   const c0 = load('cfg', null) || { img: true, snd: true, kbd: true, help: false, min: 5, sec: 15, max: 4, p0: 50, p4: 100 };
   boxes.img.checked = !!c0.img; boxes.snd.checked = !!c0.snd; boxes.kbd.checked = !!c0.kbd; $('optHelp').checked = !!c0.help;
+  typeInputs().forEach(i => { i.checked = !Array.isArray(c0.types) || c0.types.includes(i.value); });
   $('setMinutes').value = c0.min; $('setSeconds').value = c0.sec; $('setMaxAcc').value = c0.max; $('setP0').value = c0.p0; $('setP4').value = c0.p4;
-  $('helpPreview').innerHTML = typeCards(true);
   const names = load('names', null);
   (Array.isArray(names) && names.length ? names.slice(0, MAXP) : ['', '']).forEach(addPlayer);
   applyLang();

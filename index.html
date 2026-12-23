@@ -6,7 +6,7 @@
 <title>Kuatriadak</title>
 <meta name="claude:search" content="Juego de clase para reconocer cuatríadas (acordes de séptima) en euskera y castellano. En cada turno aparece un acorde en el pentagrama, como sonido o en un teclado; el jugador dice de qué tipo es y el profesor corrige con las teclas O (Ongi) y G (Gaizki). Tiene puntos, tiempo, ayuda opcional con la estructura de cada acorde y tabla final. Aspecto moderno en tonos ocres.">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
-<link rel="stylesheet" href="css/estiloa.css?v=1">
+<link rel="stylesheet" href="css/estiloa.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -36,6 +36,13 @@
         <span data-i18n="srcKbd"></span></label>
     </div>
     <p class="warn" id="srcWarn" role="alert" hidden></p>
+  </fieldset>
+
+  <fieldset class="block" id="typeBox">
+    <legend data-i18n="typesTitle"></legend>
+    <p class="hint" data-i18n="typesHint"></p>
+    <div class="chords" id="chords"></div>
+    <p class="warn" id="typeWarn" role="alert" hidden></p>
   </fieldset>
 
   <div class="cols">
@@ -117,8 +124,8 @@
 <div id="pauseOverlay" class="overlay" hidden><div class="modal"><h2 data-i18n="paused"></h2><button type="button" id="resumeBtn" class="btn big" data-i18n="resume"></button></div></div>
 <div id="quitOverlay" class="overlay" hidden><div class="modal"><h2 data-i18n="quitConfirm"></h2><button type="button" id="quitYes" class="btn" data-i18n="yes"></button> <button type="button" id="quitNo" class="btn soft" data-i18n="no"></button></div></div>
 
-<script src="js/akordeak.js?v=1"></script>
-<script src="js/jokoa.js?v=2"></script>
+<script src="js/akordeak.js?v=3"></script>
+<script src="js/jokoa.js?v=3"></script>
 <!-- GoatCounter: bisitak eta jarduera / visitas y actividad -->
 <script data-goatcounter="https://kuatriadenjolasa.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
