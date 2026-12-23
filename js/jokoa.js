@@ -212,6 +212,11 @@
   function setFx() { $('soundBtn').textContent = t(fx ? 'fxOn' : 'fxOff'); $('soundBtn').setAttribute('aria-pressed', fx); }
   function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); window.scrollTo(0, 0); }
 
+  /* ================= Jarduera / Actividad (GoatCounter) ================= */
+  function track(path, title) {
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title, event: true }); } catch (e) {}
+  }
+
   /* ================= Jokoa / Juego ================= */
   const MIN_FRAC = .25;
   function start() {
@@ -227,6 +232,8 @@
       players: inputs().map((inp, i) => ({ name: nameOf(inp, i), idx: i, score: 0, hits: 0, st: newPlayerState() })),
       phase: 'question', paused: false, fb: null, q: null, tickAt: 0, ts: performance.now()
     };
+    const mode = [o.img && 'pentagrama', o.snd && 'soinua', o.kbd && 'teklatua', o.help && 'laguntza'].filter(Boolean).join('+');
+    track(`partida-hasi/${lang}/${game.players.length}-jokalari/${mode}`, 'Partida hasi / Partida iniciada');
     $('chordImg').hidden = !o.img; $('kbd').hidden = !o.kbd; $('listenBtn').hidden = !o.snd;
     document.querySelector('.side').hidden = !o.snd && !o.kbd;
     $('media').classList.toggle('solo', !o.img);
@@ -291,6 +298,7 @@
   }
   function pause(v) { if (!game) return; game.paused = v; $('pauseOverlay').hidden = !v; if (v) $('resumeBtn').focus(); }
   function end() {
+    track(`partida-amaitu/${game.remaining > 0 ? 'eskuz' : 'denbora'}/${game.round}-erronda`, 'Partida amaitu / Partida terminada');
     last = { rounds: game.round, players: game.players.map(p => ({ name: p.name, idx: p.idx, score: p.score, hits: p.hits, turns: p.st.turns, max: p.st.maxPts })) };
     game = null; $('pauseOverlay').hidden = $('quitOverlay').hidden = true;
     renderResults(); show('results');
@@ -324,7 +332,7 @@
   $('quitYes').addEventListener('click', end);
   document.addEventListener('visibilitychange', () => { if (document.hidden && game && !game.paused) pause(true); });
   $('addPlayer').addEventListener('click', () => { addPlayer('').focus(); saveNames(); });
-  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; save('lang', lang); applyLang(); }));
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; save('lang', lang); track(`hizkuntza/${lang}`, 'Hizkuntza aldatu / Cambio de idioma'); applyLang(); }));
   document.querySelectorAll('#setup input:not([type=text]),#setup select').forEach(i => i.addEventListener('input', () => { renderSetup(); save('cfg', readCfg()); }));
 
   /* ================= Hasiera / Inicio ================= */
